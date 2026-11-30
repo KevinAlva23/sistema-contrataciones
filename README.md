@@ -175,7 +175,7 @@ Se conservan los 14 más recientes. Define `RESPALDO_DESTINO` en `.env` para cop
 
 ## Próximos pasos
 
-- [ ] Historial de notas por candidato, con autor y fecha
+- [x] Historial de notas por candidato, con autor y fecha
 - [ ] Adjuntar el CV (PDF) a cada candidato
 - [ ] Notificaciones por correo al cambiar de etapa
 - [ ] Gráficas de tiempos por etapa en los reportes
@@ -229,7 +229,7 @@ Se conservan los 14 más recientes. Define `RESPALDO_DESTINO` en `.env` para cop
 
 ## Próximos pasos
 
-- [ ] Historial de notas por candidato, con autor y fecha
+- [x] Historial de notas por candidato, con autor y fecha
 - [ ] Adjuntar el CV (PDF) a cada candidato
 - [ ] Notificaciones por correo al cambiar de etapa
 - [ ] Gráficas de tiempos por etapa en los reportes

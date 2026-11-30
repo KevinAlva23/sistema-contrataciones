@@ -23,6 +23,8 @@ from .models import (
     CandidatoIn,
     ClaveIn,
     LoginIn,
+    Nota,
+    NotaIn,
     Usuario,
     UsuarioEdit,
     UsuarioIn,
@@ -497,9 +499,29 @@ def historial(cid: int, s: Sesion, _: Actual) -> list[Bitacora]:
     return list(s.exec(q).all())
 
 
+@api.get("/candidatos/{cid}/notas", response_model=list[Nota])
+def listar_notas(cid: int, s: Sesion, _: Actual) -> list[Nota]:
+    _cand(s, cid)
+    q = select(Nota).where(col(Nota.candidato_id) == cid).order_by(col(Nota.id).desc())
+    return list(s.exec(q).all())
+
+
+@api.post("/candidatos/{cid}/notas", response_model=Nota, status_code=201)
+def agregar_nota(cid: int, d: NotaIn, s: Sesion, u: Edita) -> Nota:
+    c = _cand(s, cid)
+    n = Nota(candidato_id=cid, autor=u.usuario, texto=d.texto)
+    s.add(n)
+    reg(s, u.usuario, "Nota agregada", c)
+    s.commit()
+    s.refresh(n)
+    return n
+
+
 @api.delete("/candidatos/{cid}", status_code=204)
 def eliminar_candidato(cid: int, s: Sesion, u: Admin) -> None:
     c = _cand(s, cid)
+    for n in s.exec(select(Nota).where(col(Nota.candidato_id) == cid)).all():
+        s.delete(n)
     s.delete(c)
     reg(s, u.usuario, f"Candidato eliminado: {c.nombre}")
     s.commit()

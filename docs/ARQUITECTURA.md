@@ -15,6 +15,7 @@ Navegador ──► nginx (frontend, puerto 8080) ──/api──► FastAPI (b
 | `Vacante` | Título, área y si está abierta |
 | `Candidato` | Datos de contacto, vacante, estado, evaluación (0 a 5), notas, salario, estado de la oferta y fecha de conservación |
 | `Bitacora` | Fecha, usuario, acción y candidato afectado |
+| `Nota` | Notas de seguimiento por candidato, con autor y fecha |
 
 ## Etapas y transiciones
 Se validan en el servidor (`TRANSICIONES` en `config.py`):
@@ -61,6 +62,7 @@ Documentación interactiva en `/api/docs`. Rutas principales:
 | `/api/candidatos/{id}` | PATCH y DELETE |
 | `/api/candidatos/{id}/avanzar`, `/solicitar-oferta`, `/aprobar-oferta` | POST |
 | `/api/candidatos/{id}/historial` | GET |
+| `/api/candidatos/{id}/notas` | GET y POST |
 | `/api/candidatos/exportar`, `/api/candidatos/importar` | GET / POST |
 | `/api/bitacora`, `/api/estadisticas` | GET |
 

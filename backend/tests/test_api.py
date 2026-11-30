@@ -143,3 +143,29 @@ def test_importar_csv(c):
     )
     assert r.json()["importados"] == 1
     assert [e["fila"] for e in r.json()["errores"]] == [3, 4]
+
+
+def test_notas_con_autor_y_fecha(c):
+    adm = entrar(c)
+    rec = con_rol(c, "reclutador")
+    aud = con_rol(c, "auditor")
+    cid = candidato(c, adm)["id"]
+    ruta = f"/api/candidatos/{cid}/notas"
+
+    r = c.post(ruta, headers=rec, json={"texto": "  Buen perfil técnico  "})
+    assert r.status_code == 201
+    assert r.json()["autor"] == "reclutador"
+    assert r.json()["texto"] == "Buen perfil técnico"
+    assert r.json()["fecha"]
+    assert c.post(ruta, headers=adm, json={"texto": "Segunda nota"}).status_code == 201
+
+    lista = c.get(ruta, headers=aud).json()
+    assert [n["texto"] for n in lista] == ["Segunda nota", "Buen perfil técnico"]
+
+    assert c.post(ruta, headers=rec, json={"texto": "   "}).status_code == 422
+    assert c.post(ruta, headers=aud, json={"texto": "no puedo"}).status_code == 403
+    assert c.get("/api/candidatos/9999/notas", headers=adm).status_code == 404
+    assert c.post("/api/candidatos/9999/notas", headers=adm, json={"texto": "x"}).status_code == 404
+
+    assert c.delete(f"/api/candidatos/{cid}", headers=adm).status_code == 204
+    assert c.get(ruta, headers=adm).status_code == 404

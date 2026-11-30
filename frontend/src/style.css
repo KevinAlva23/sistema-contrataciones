@@ -107,3 +107,9 @@ label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(-
   .pie { margin: 0; display: flex; } .contenido { padding: 20px 16px; }
   .login { grid-template-columns: 1fr; } .login-arte { padding: 90px 24px 32px; } .campos { grid-template-columns: 1fr; }
 }
+
+/* Notas del candidato */
+.nota-nueva { display: grid; gap: 8px; margin-bottom: 12px; } .nota-nueva .btn { justify-self: end; }
+.notas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.notas li { border: 1px solid var(--ln); border-left: 3px solid var(--ln); border-radius: 10px; padding: 10px 12px; }
+.notas li p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; } .notas li small { color: var(--mu); }
