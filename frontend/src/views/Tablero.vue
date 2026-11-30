@@ -9,6 +9,8 @@ const candidatos = ref([]);
 const vacantes = ref([]);
 const q = ref("");
 const vf = ref(0);
+const orden = ref("reciente");
+const soloAlerta = ref(false);
 const abierto = ref(null);
 const nuevo = ref(null);
 const arrastrando = ref(null);
@@ -24,11 +26,22 @@ async function cargar() {
 onMounted(cargar);
 
 const vac = (id) => vacantes.value.find((v) => v.id === id)?.titulo ?? "—";
+const ORDENES = {
+  reciente: (a, b) => b.actualizado.localeCompare(a.actualizado),
+  antiguo: (a, b) => a.actualizado.localeCompare(b.actualizado),
+  evaluacion: (a, b) => b.evaluacion - a.evaluacion,
+  nombre: (a, b) => a.nombre.localeCompare(b.nombre, "es"),
+};
 const visibles = computed(() => {
   const t = q.value.trim().toLowerCase();
-  return candidatos.value.filter(
-    (c) => (!vf.value || c.vacante_id === vf.value) && (!t || (c.nombre + c.email).toLowerCase().includes(t)),
-  );
+  return candidatos.value
+    .filter(
+      (c) =>
+        (!vf.value || c.vacante_id === vf.value) &&
+        (!soloAlerta.value || sinAvance(c)) &&
+        (!t || (c.nombre + c.email).toLowerCase().includes(t)),
+    )
+    .sort(ORDENES[orden.value]);
 });
 const columna = (e) => visibles.value.filter((c) => c.estado === e);
 const final = (c) => ["contratado", "rechazado"].includes(c.estado);
@@ -125,6 +138,13 @@ async function importar(ev) {
       <option :value="0">Todas las vacantes</option>
       <option v-for="v in vacantes" :key="v.id" :value="v.id">{{ v.titulo }}</option>
     </select>
+    <select v-model="orden" aria-label="Ordenar candidatos">
+      <option value="reciente">Más recientes</option>
+      <option value="antiguo">Más antiguos</option>
+      <option value="evaluacion">Mejor evaluados</option>
+      <option value="nombre">Nombre (A-Z)</option>
+    </select>
+    <button class="btn" :class="{ primario: soloAlerta }" @click="soloAlerta = !soloAlerta">Sin avance &gt; 7 días</button>
   </div>
 
   <div class="tablero">
