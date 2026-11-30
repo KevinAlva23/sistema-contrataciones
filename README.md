@@ -16,6 +16,7 @@
 
 ---
 
+
 ## Contenido
 
 - [Descripción](#descripción)
@@ -131,18 +132,59 @@ Más detalle en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 ## Estructura del repositorio
 
+## Calidad y seguridad
+
+Cada cambio pasa por análisis automáticos en GitHub Actions:
+
+| Flujo | Herramientas |
+|---|---|
+| **CI** | ruff, mypy, bandit, pip-audit y pytest con cobertura (backend); eslint, build y npm audit (frontend) |
+| **Seguridad** | CodeQL (Python y JavaScript), gitleaks (secretos) y Trivy (dependencias, Dockerfiles y compose) |
+| **Dependencias** | Dependabot con revisión semanal |
+
+Las pruebas y el CI no usan claves fijas: se generan en cada ejecución. Cómo reproducirlo en tu equipo: [docs/SEGURIDAD.md](docs/SEGURIDAD.md).
+
+## Desarrollo
+
+```bash
+make instalar    # entorno virtual del backend y npm install
+make dev-api     # terminal 1: API con recarga automática y datos de ejemplo
+make dev-web     # terminal 2: interfaz en http://localhost:5173
+make pruebas lint
 ```
-.
-├── backend/              API FastAPI (app/) y pruebas (tests/)
-├── frontend/             Interfaz Vue 3 (src/views, src/components, src/store.js)
-├── docs/                 Instalación, arquitectura y seguridad
-├── scripts/              Utilidades (dev-windows.ps1)
-├── .github/workflows/    Análisis estático: CI y Seguridad
-├── docker-compose.yml    Servicios del sistema
-├── iniciar.sh            Arranque en Linux
-├── iniciar.ps1           Arranque en Windows con Docker
-└── respaldo.sh           Respaldos de la base de datos
+
+`make instalar` requiere `python3-venv`. En Windows usa `scripts\dev-windows.ps1`.
+
+## Respaldos
+
+```bash
+./respaldo.sh                        # crea un respaldo
+./respaldo.sh listar                 # lista los respaldos
+./respaldo.sh restaurar ARCHIVO      # restaura uno
 ```
+
+Se conservan los 14 más recientes. Define `RESPALDO_DESTINO` en `.env` para copiar cada respaldo fuera del equipo (rsync).
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/INSTALACION.md](docs/INSTALACION.md) | Instalación en Linux y Windows, variables de entorno y solución de problemas |
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Capas, modelo de datos, reglas de negocio y rutas de la API |
+| [docs/SEGURIDAD.md](docs/SEGURIDAD.md) | Medidas de seguridad y análisis estático |
+
+## Próximos pasos
+
+- [ ] Historial de notas por candidato, con autor y fecha
+- [ ] Adjuntar el CV (PDF) a cada candidato
+- [ ] Notificaciones por correo al cambiar de etapa
+- [ ] Gráficas de tiempos por etapa en los reportes
+- [ ] Despliegue con HTTPS
+
+## Autor
+
+**Kevin Alva** · [@KevinAlva23](https://github.com/KevinAlva23)
+EOF+
 
 ## Calidad y seguridad
 

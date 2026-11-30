@@ -42,7 +42,7 @@ label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(-
 .pie { margin-top: auto; display: grid; gap: 6px; }
 .yo { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-top: 1px solid rgb(255 255 255 / .1); }
 .yo b { display: block; color: #fff; font-size: 14px; } .yo small { opacity: .7; }
-.contenido { padding: 28px 32px 48px; min-width: 0; max-width: 1600px; width: 100%; }
+.contenido { padding: 28px 32px 48px; min-width: 0; max-width: 2000px; width: 100%; }
 .carga { display: grid; place-items: center; min-height: 100vh; color: var(--mu); }
 
 .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg, hsl(var(--h) 60% 48%), hsl(calc(var(--h) + 40) 60% 38%)); }
@@ -56,8 +56,8 @@ label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(-
 .kpi.alerta b { color: var(--wa); }
 .barra { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; } .barra input { flex: 2; min-width: 200px; } .barra select { flex: 1; min-width: 160px; width: auto; }
 
-.tablero { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 14px; align-items: flex-start; scroll-snap-type: x proximity; }
-.columna { flex: 0 0 268px; background: color-mix(in srgb, var(--ln) 40%, transparent); border-radius: var(--r); padding: 12px; min-height: 180px; scroll-snap-align: start; }
+.tablero { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 14px; align-items: stretch; scroll-snap-type: x proximity; }
+.columna { flex: 1 0 190px; background: color-mix(in srgb, var(--ln) 40%, transparent); border-radius: var(--r); padding: 12px; min-height: calc(100vh - 340px); scroll-snap-align: start; }
 .columna h2 { display: flex; align-items: center; gap: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mu); margin-bottom: 12px; }
 .columna em { margin-left: auto; font-style: normal; background: var(--sf); border-radius: 99px; padding: 1px 9px; }
 .pto { width: 9px; height: 9px; border-radius: 50%; }
