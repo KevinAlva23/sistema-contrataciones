@@ -1,31 +1,60 @@
 name: contrataciones
+
 services:
   backend:
     build: ./backend
+    image: contrataciones-backend:v2
+    container_name: contrataciones-backend
+    labels: ["app=contrataciones", "rol=api"]
     env_file: .env
     environment:
       DB_PATH: /data/contrataciones.db
     volumes:
       - datos:/data
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/salud', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 512m
+    pids_limit: 200
     restart: unless-stopped
     networks: [interna]
+
   frontend:
     build: ./frontend
-    depends_on: [backend]
+    image: contrataciones-frontend:v2
+    container_name: contrataciones-frontend
+    labels: ["app=contrataciones", "rol=web"]
+    depends_on:
+      backend:
+        condition: service_healthy
     ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 128m
+    pids_limit: 100
     restart: unless-stopped
     networks: [interna]
+
 volumes:
-  datos: {}
+  datos:
+    name: contrataciones_datos
+
 networks:
-  interna: {}
+  interna:
+    name: contrataciones_interna
