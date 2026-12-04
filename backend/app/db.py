@@ -4,9 +4,10 @@ from collections.abc import Iterator
 
 from sqlmodel import Session, create_engine
 
-from .config import DB_PATH
+from .config import DATABASE_URL
 
-engine = create_engine(f"sqlite:///{DB_PATH}", connect_args={"check_same_thread": False})
+_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL, connect_args=_args, pool_pre_ping=True)
 
 
 def get_session() -> Iterator[Session]:

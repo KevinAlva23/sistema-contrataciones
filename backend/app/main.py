@@ -68,7 +68,8 @@ def _bloqueado(k: str) -> bool:
 
 
 def inicializar() -> None:
-    SQLModel.metadata.create_all(engine)
+    if engine.dialect.name == "sqlite":  # en Postgres las tablas las crea Alembic
+        SQLModel.metadata.create_all(engine)
     with Session(engine) as s:
         if s.exec(select(Usuario)).first() is None:
             if not cfg.ADMIN_PASSWORD:

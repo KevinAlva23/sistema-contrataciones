@@ -7,6 +7,7 @@ if len(SECRET_KEY) < 16:
     raise RuntimeError("Falta SECRET_KEY (mínimo 16 caracteres). Genera una: openssl rand -hex 32")
 
 DB_PATH = os.environ.get("DB_PATH", "/data/contrataciones.db")
+DATABASE_URL = os.environ.get("DATABASE_URL") or f"sqlite:///{DB_PATH}"
 ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 DEMO_DATA = os.environ.get("DEMO_DATA", "0") == "1"
