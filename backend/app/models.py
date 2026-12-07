@@ -157,3 +157,11 @@ class Nota(SQLModel, table=True):
 
 class NotaIn(Entrada):
     texto: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+
+
+class Cv(SQLModel, table=True):
+    candidato_id: int = Field(foreign_key="candidato.id", primary_key=True)
+    nombre: str
+    tamano: int
+    autor: str
+    fecha: NaiveDatetime = Field(default_factory=ahora)

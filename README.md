@@ -296,7 +296,7 @@ Más soluciones en [docs/INSTALACION.md](docs/INSTALACION.md).
 
 ## Próximos pasos
 
-- [ ] Adjuntar el CV (PDF) a cada candidato
+- [x] Adjuntar el CV (PDF) a cada candidato
 - [ ] Notificaciones por correo al cambiar de etapa
 - [ ] Gráficas de tiempos por etapa en los reportes
 - [ ] Migración a PostgreSQL con Alembic (en la rama `postgres-alembic`)

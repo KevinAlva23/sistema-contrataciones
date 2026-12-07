@@ -169,3 +169,57 @@ def test_notas_con_autor_y_fecha(c):
 
     assert c.delete(f"/api/candidatos/{cid}", headers=adm).status_code == 204
     assert c.get(ruta, headers=adm).status_code == 404
+
+
+PDF_PRUEBA = b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n"
+
+
+def _pdf(nombre: str = "ana.pdf", datos: bytes = PDF_PRUEBA) -> dict:
+    return {"archivo": (nombre, datos, "application/pdf")}
+
+
+def test_cv_adjunto(c):
+    adm = entrar(c)
+    rec = con_rol(c, "reclutador")
+    aud = con_rol(c, "auditor")
+    cid = candidato(c, adm)["id"]
+    ruta = f"/api/candidatos/{cid}/cv"
+
+    assert c.get(ruta + "/info", headers=aud).json() is None
+    assert c.get(ruta, headers=aud).status_code == 404
+
+    r = c.post(ruta, headers=rec, files=_pdf())
+    assert r.status_code == 201
+    assert r.json()["nombre"] == "ana.pdf"
+    assert r.json()["tamano"] == len(PDF_PRUEBA)
+    assert r.json()["autor"] == "reclutador"
+
+    d = c.get(ruta, headers=aud)
+    assert d.status_code == 200
+    assert d.content == PDF_PRUEBA
+    assert d.headers["content-type"] == "application/pdf"
+    assert "attachment" in d.headers["content-disposition"]
+    assert c.get(ruta + "/info", headers=aud).json()["nombre"] == "ana.pdf"
+
+    nuevo = PDF_PRUEBA + b"%extra\n"
+    assert c.post(ruta, headers=rec, files=_pdf("nuevo.pdf", nuevo)).status_code == 201
+    assert c.get(ruta, headers=aud).content == nuevo
+    assert c.get(ruta + "/info", headers=aud).json()["nombre"] == "nuevo.pdf"
+
+    assert c.post(ruta, headers=rec, files=_pdf("malo.pdf", b"no soy un pdf")).status_code == 422
+    grande = b"%PDF-" + b"0" * (5 * 1024 * 1024)
+    assert c.post(ruta, headers=rec, files=_pdf("grande.pdf", grande)).status_code == 413
+    assert c.post(ruta, headers=aud, files=_pdf()).status_code == 403
+    assert c.post("/api/candidatos/9999/cv", headers=adm, files=_pdf()).status_code == 404
+
+    acciones = [h["accion"] for h in c.get(f"/api/candidatos/{cid}/historial", headers=adm).json()]
+    assert "CV adjuntado" in acciones
+
+    assert c.delete(ruta, headers=aud).status_code == 403
+    assert c.delete(ruta, headers=rec).status_code == 204
+    assert c.get(ruta, headers=aud).status_code == 404
+    assert c.delete(ruta, headers=rec).status_code == 404
+
+    assert c.post(ruta, headers=adm, files=_pdf()).status_code == 201
+    assert c.delete(f"/api/candidatos/{cid}", headers=adm).status_code == 204
+    assert c.get(ruta, headers=adm).status_code == 404

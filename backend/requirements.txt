@@ -5,3 +5,6 @@ sqlmodel>=0.0.22,<1
 bcrypt>=4.2,<6
 pyjwt>=2.9,<3
 python-multipart>=0.0.12
+
+# 1.46 rompe fastapi 0.165.1 (get_logger); revisar al actualizar
+opentelemetry-api<1.46
