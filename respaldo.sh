@@ -39,11 +39,12 @@ case "${1:-crear}" in
   restaurar)
     F="${2:?Indica el archivo, p. ej. respaldos/contrataciones-2026....tar.gz}"
     [ -f "$F" ] || { echo "No existe $F"; exit 1; }
+    F=$(realpath "$F")
     read -rp "Esto reemplaza la base y los CV actuales. ¿Continuar? (si/no) " r; [ "$r" = si ] || exit 1
     echo "Guardando primero una copia del estado actual..."
     "$0" crear
     $RT stop "$BE"
-    $RT run --rm --network none -v contrataciones_datos:/data -v "$PWD/$F":/r:ro \
+    $RT run --rm --network none -v contrataciones_datos:/data -v "$F":/r:ro \
       docker.io/library/python:3.12-slim sh -c '
         set -e
         rm -f /data/contrataciones.db-wal /data/contrataciones.db-shm
