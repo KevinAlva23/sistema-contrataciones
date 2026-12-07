@@ -524,7 +524,11 @@ CV_MAX = 5 * 1024 * 1024
 
 
 def _ruta_cv(cid: int) -> Path:
-    return Path(cfg.DB_PATH).parent / "cv" / f"{cid}.pdf"
+    base = (Path(cfg.DB_PATH).parent / "cv").resolve()
+    ruta = (base / f"{int(cid)}.pdf").resolve()
+    if ruta.parent != base:
+        raise HTTPException(400, "Ruta no válida")
+    return ruta
 
 
 def _borrar_archivo_cv(cid: int) -> None:
