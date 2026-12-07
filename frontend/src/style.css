@@ -113,3 +113,8 @@ label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(-
 .notas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .notas li { border: 1px solid var(--ln); border-left: 3px solid var(--ln); border-radius: 10px; padding: 10px 12px; }
 .notas li p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; } .notas li small { color: var(--mu); }
+
+/* CV adjunto */
+.cv-fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.cv-info { display: grid; min-width: 0; flex: 1 1 160px; } .cv-info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cv-info small { color: var(--mu); }
+.cv-subir { cursor: pointer; }
