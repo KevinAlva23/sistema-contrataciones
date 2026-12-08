@@ -118,3 +118,10 @@ label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(-
 .cv-fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .cv-info { display: grid; min-width: 0; flex: 1 1 160px; } .cv-info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cv-info small { color: var(--mu); }
 .cv-subir { cursor: pointer; }
+
+/* Portal de candidatos */
+.portal { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+.portal-cab { display: flex; justify-content: space-between; align-items: center; }
+.portal-caja { background: var(--sf); border: 1px solid var(--ln); border-radius: 14px; padding: 24px; display: grid; gap: 12px; }
+.portal-form { display: grid; gap: 12px; }
+.ok { color: var(--ac); margin: 0; font-size: 14px; }
