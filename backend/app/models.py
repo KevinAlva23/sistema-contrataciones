@@ -165,3 +165,16 @@ class Cv(SQLModel, table=True):
     tamano: int
     autor: str
     fecha: NaiveDatetime = Field(default_factory=ahora)
+
+
+class CuentaCandidato(SQLModel, table=True):
+    """Cuenta del portal. Va separada de Usuario (personal)."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    email: str = Field(index=True, unique=True)
+    clave_hash: str
+    candidato_id: int = Field(foreign_key="candidato.id", unique=True)
+    aviso_aceptado: NaiveDatetime = Field(default_factory=ahora)
+    activo: bool = True
+    version_token: int = 0
+    creado: NaiveDatetime = Field(default_factory=ahora)
