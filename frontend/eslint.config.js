@@ -14,6 +14,7 @@ export default [
       "vue/multiline-html-element-content-newline": "off",
       "vue/html-self-closing": "off",
       "no-unused-vars": "warn",
+      "no-shadow": "error",
     },
   },
 ];

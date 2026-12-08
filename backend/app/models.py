@@ -145,3 +145,36 @@ class CandidatoEdit(Entrada):
 class AvanzarIn(Entrada):
     estado: str
     motivo: str = ""
+
+
+class Nota(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    candidato_id: int = Field(foreign_key="candidato.id", index=True)
+    autor: str
+    texto: str
+    fecha: NaiveDatetime = Field(default_factory=ahora)
+
+
+class NotaIn(Entrada):
+    texto: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+
+
+class Cv(SQLModel, table=True):
+    candidato_id: int = Field(foreign_key="candidato.id", primary_key=True)
+    nombre: str
+    tamano: int
+    autor: str
+    fecha: NaiveDatetime = Field(default_factory=ahora)
+
+
+class CuentaCandidato(SQLModel, table=True):
+    """Cuenta del portal. Va separada de Usuario (personal)."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    email: str = Field(index=True, unique=True)
+    clave_hash: str
+    candidato_id: int = Field(foreign_key="candidato.id", unique=True)
+    aviso_aceptado: NaiveDatetime = Field(default_factory=ahora)
+    activo: bool = True
+    version_token: int = 0
+    creado: NaiveDatetime = Field(default_factory=ahora)

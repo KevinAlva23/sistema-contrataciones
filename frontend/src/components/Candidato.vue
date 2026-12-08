@@ -9,6 +9,9 @@ const emit = defineEmits(["cerrar", "cambio"]);
 
 const c = ref(null);
 const hist = ref([]);
+const notas = ref([]);
+const nota = ref("");
+const cv = ref(null);
 const form = ref({});
 const motivo = ref(store.config.motivos[0]);
 
@@ -17,10 +20,64 @@ async function cargar() {
   c.value = lista.find((x) => x.id === props.id);
   if (!c.value) return emit("cerrar");
   hist.value = await api(`/candidatos/${props.id}/historial`);
-  const { nombre, email, telefono, vacante_id, evaluacion, notas, salario } = c.value;
-  form.value = { nombre, email, telefono, vacante_id, evaluacion, notas, salario };
+  notas.value = await api(`/candidatos/${props.id}/notas`);
+  cv.value = await api(`/candidatos/${props.id}/cv/info`);
+  const { nombre, email, telefono, vacante_id, evaluacion, salario } = c.value;
+  form.value = { nombre, email, telefono, vacante_id, evaluacion, notas: c.value.notas, salario };
 }
 onMounted(() => cargar().catch((e) => aviso(e.message)));
+
+async function subirCv(ev) {
+  const f = ev.target.files[0];
+  ev.target.value = "";
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024) return aviso("El PDF no debe superar 5 MB");
+  try {
+    cv.value = await api(`/candidatos/${props.id}/cv`, { metodo: "POST", archivo: f });
+    hist.value = await api(`/candidatos/${props.id}/historial`);
+    aviso("CV adjuntado");
+  } catch (e) {
+    aviso(e.message);
+  }
+}
+
+async function bajarCv() {
+  try {
+    const b = await api(`/candidatos/${props.id}/cv`, { blob: true });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = cv.value?.nombre || "cv.pdf";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (e) {
+    aviso(e.message);
+  }
+}
+
+async function quitarCv() {
+  if (!confirm("¿Quitar el CV de este candidato?")) return;
+  try {
+    await api(`/candidatos/${props.id}/cv`, { metodo: "DELETE" });
+    cv.value = null;
+    hist.value = await api(`/candidatos/${props.id}/historial`);
+    aviso("CV eliminado");
+  } catch (e) {
+    aviso(e.message);
+  }
+}
+
+async function agregarNota() {
+  const texto = nota.value.trim();
+  if (!texto) return;
+  try {
+    await api(`/candidatos/${props.id}/notas`, { metodo: "POST", cuerpo: { texto } });
+    nota.value = "";
+    notas.value = await api(`/candidatos/${props.id}/notas`);
+    hist.value = await api(`/candidatos/${props.id}/historial`);
+  } catch (e) {
+    aviso(e.message);
+  }
+}
 
 const edita = computed(() => puede("edit"));
 const siguientes = computed(() => store.config.transiciones[c.value.estado].filter((e) => e !== "rechazado"));
@@ -114,6 +171,35 @@ async function borrar() {
           <select v-model="motivo" aria-label="Motivo de rechazo"><option v-for="m in store.config.motivos" :key="m">{{ m }}</option></select>
           <button class="btn peligro" @click="avanzar('rechazado', motivo)">Rechazar</button>
         </div>
+      </section>
+
+      <section class="caja">
+        <h3>Currículum (PDF)</h3>
+        <div v-if="cv" class="cv-fila">
+          <span class="cv-info">
+            <b>{{ cv.nombre }}</b>
+            <small>{{ Math.max(1, Math.round(cv.tamano / 1024)) }} KB · {{ fecha(cv.fecha) }} · {{ cv.autor }}</small>
+          </span>
+          <button class="btn" @click="bajarCv">Descargar</button>
+          <button v-if="edita" class="btn peligro" @click="quitarCv">Quitar</button>
+        </div>
+        <p v-else class="tenue">Sin CV adjunto.</p>
+        <label v-if="edita" class="btn cv-subir">{{ cv ? "Reemplazar PDF" : "Adjuntar PDF" }}<input type="file" accept="application/pdf,.pdf" hidden @change="subirCv" /></label>
+      </section>
+
+      <section class="caja">
+        <h3>Notas</h3>
+        <form v-if="edita" class="nota-nueva" @submit.prevent="agregarNota">
+          <textarea v-model="nota" rows="2" maxlength="1000" placeholder="Escribe una nota de seguimiento" aria-label="Nueva nota" />
+          <button class="btn primario" :disabled="!nota.trim()">Agregar nota</button>
+        </form>
+        <ul class="notas">
+          <li v-for="n in notas" :key="n.id">
+            <p>{{ n.texto }}</p>
+            <small>{{ fecha(n.fecha) }} · {{ n.autor }}</small>
+          </li>
+        </ul>
+        <p v-if="!notas.length" class="tenue">Aún no hay notas.</p>
       </section>
 
       <section class="caja">

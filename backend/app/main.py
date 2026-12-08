@@ -6,7 +6,9 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import Response
@@ -22,7 +24,11 @@ from .models import (
     CandidatoEdit,
     CandidatoIn,
     ClaveIn,
+    CuentaCandidato,
+    Cv,
     LoginIn,
+    Nota,
+    NotaIn,
     Usuario,
     UsuarioEdit,
     UsuarioIn,
@@ -32,6 +38,7 @@ from .models import (
     VacanteIn,
     ahora,
 )
+from .portal import router as portal_router
 from .security import (
     HASH_FALSO,
     Actual,
@@ -388,8 +395,8 @@ async def importar(archivo: UploadFile, s: Sesion, u: Admin) -> dict[str, Any]:
                 or s.exec(select(Candidato).where(col(Candidato.email) == d.email)).first()
             ):
                 raise ValueError("Correo duplicado")
-        except (ValidationError, ValueError) as e:
-            errores.append({"fila": n, "motivo": str(e).splitlines()[0][:120]})
+        except (ValidationError, ValueError):
+            errores.append({"fila": n, "motivo": "Fila no válida"})
             continue
         vistos.add(d.email)
         c = Candidato(nombre=d.nombre, email=d.email, telefono=d.telefono, vacante_id=vid)
@@ -497,12 +504,121 @@ def historial(cid: int, s: Sesion, _: Actual) -> list[Bitacora]:
     return list(s.exec(q).all())
 
 
+@api.get("/candidatos/{cid}/notas", response_model=list[Nota])
+def listar_notas(cid: int, s: Sesion, _: Actual) -> list[Nota]:
+    _cand(s, cid)
+    q = select(Nota).where(col(Nota.candidato_id) == cid).order_by(col(Nota.id).desc())
+    return list(s.exec(q).all())
+
+
+@api.post("/candidatos/{cid}/notas", response_model=Nota, status_code=201)
+def agregar_nota(cid: int, d: NotaIn, s: Sesion, u: Edita) -> Nota:
+    c = _cand(s, cid)
+    n = Nota(candidato_id=cid, autor=u.usuario, texto=d.texto)
+    s.add(n)
+    reg(s, u.usuario, "Nota agregada", c)
+    s.commit()
+    s.refresh(n)
+    return n
+
+
+CV_MAX = 5 * 1024 * 1024
+
+
+def _ruta_cv(cid: int) -> Path:
+    base = (Path(cfg.DB_PATH).parent / "cv").resolve()
+    ruta = (base / f"{int(cid)}.pdf").resolve()
+    if ruta.parent != base:
+        raise HTTPException(400, "Ruta no válida")
+    return ruta
+
+
+def _borrar_archivo_cv(cid: int) -> None:
+    _ruta_cv(cid).unlink(missing_ok=True)
+
+
+@api.get("/candidatos/{cid}/cv/info", response_model=Cv | None)
+def info_cv(cid: int, s: Sesion, _: Actual) -> Cv | None:
+    _cand(s, cid)
+    return s.get(Cv, cid)
+
+
+@api.get("/candidatos/{cid}/cv")
+def descargar_cv(cid: int, s: Sesion, u: Actual) -> Response:
+    c = _cand(s, cid)
+    cv = s.get(Cv, cid)
+    ruta = _ruta_cv(cid)
+    if cv is None or not ruta.is_file():
+        raise HTTPException(404, "El candidato no tiene CV")
+    reg(s, u.usuario, "CV descargado", c)
+    s.commit()
+    nombre = "UTF-8''" + quote(cv.nombre)
+    return Response(
+        ruta.read_bytes(),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename*={nombre}",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "sandbox",
+        },
+    )
+
+
+@api.post("/candidatos/{cid}/cv", response_model=Cv, status_code=201)
+def subir_cv(cid: int, archivo: UploadFile, s: Sesion, u: Edita) -> Cv:
+    c = _cand(s, cid)
+    datos = archivo.file.read(CV_MAX + 1)
+    if len(datos) > CV_MAX:
+        raise HTTPException(413, "El archivo supera los 5 MB")
+    if not datos.startswith(b"%PDF-"):
+        raise HTTPException(422, "El archivo debe ser un PDF")
+    ruta = _ruta_cv(cid)
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    temporal = ruta.with_suffix(".tmp")
+    temporal.write_bytes(datos)
+    temporal.replace(ruta)
+    nombre = Path(archivo.filename or "cv.pdf").name[:120]
+    cv = s.get(Cv, cid)
+    if cv is None:
+        cv = Cv(candidato_id=cid, nombre=nombre, tamano=len(datos), autor=u.usuario)
+    else:
+        cv.nombre = nombre
+        cv.tamano = len(datos)
+        cv.autor = u.usuario
+        cv.fecha = ahora()
+    s.add(cv)
+    reg(s, u.usuario, "CV adjuntado", c)
+    s.commit()
+    s.refresh(cv)
+    return cv
+
+
+@api.delete("/candidatos/{cid}/cv", status_code=204)
+def quitar_cv(cid: int, s: Sesion, u: Edita) -> None:
+    c = _cand(s, cid)
+    cv = s.get(Cv, cid)
+    if cv is None:
+        raise HTTPException(404, "El candidato no tiene CV")
+    s.delete(cv)
+    reg(s, u.usuario, "CV eliminado", c)
+    s.commit()
+    _borrar_archivo_cv(cid)
+
+
 @api.delete("/candidatos/{cid}", status_code=204)
 def eliminar_candidato(cid: int, s: Sesion, u: Admin) -> None:
     c = _cand(s, cid)
+    for n in s.exec(select(Nota).where(col(Nota.candidato_id) == cid)).all():
+        s.delete(n)
+    cv = s.get(Cv, cid)
+    if cv:
+        s.delete(cv)
+    for cu in s.exec(select(CuentaCandidato).where(col(CuentaCandidato.candidato_id) == cid)).all():
+        s.delete(cu)
     s.delete(c)
     reg(s, u.usuario, f"Candidato eliminado: {c.nombre}")
     s.commit()
+    _borrar_archivo_cv(cid)
 
 
 # ---------- Auditoría ----------
@@ -541,3 +657,4 @@ def estadisticas(s: Sesion, _: Audita) -> dict[str, Any]:
 
 
 app.include_router(api)
+app.include_router(portal_router)

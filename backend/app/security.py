@@ -12,7 +12,7 @@ from sqlmodel import Session
 
 from .config import SECRET_KEY, TOKEN_HORAS
 from .db import get_session
-from .models import Usuario
+from .models import CuentaCandidato, Usuario
 
 bearer = HTTPBearer(auto_error=False)
 Sesion = Annotated[Session, Depends(get_session)]
@@ -57,7 +57,12 @@ def usuario_actual(
         u = s.get(Usuario, int(datos["sub"]))
     except (jwt.PyJWTError, KeyError, ValueError):
         raise HTTPException(401, "Sesión inválida o caducada") from None
-    if u is None or not u.activo or u.version_token != datos.get("tv"):
+    if (
+        datos.get("tipo") is not None
+        or u is None
+        or not u.activo
+        or u.version_token != datos.get("tv")
+    ):
         raise HTTPException(401, "Sesión inválida o caducada")
     return u
 
@@ -75,3 +80,32 @@ Actual = Annotated[Usuario, Depends(usuario_actual)]
 Admin = Annotated[Usuario, requiere("admin")]
 Edita = Annotated[Usuario, requiere("admin", "reclutador")]
 Audita = Annotated[Usuario, requiere("admin", "auditor")]
+
+
+def crear_token_candidato(cu: CuentaCandidato) -> str:
+    exp = datetime.now(UTC) + timedelta(hours=TOKEN_HORAS)
+    carga = {"sub": str(cu.id), "tv": cu.version_token, "tipo": "candidato", "exp": exp}
+    return jwt.encode(carga, SECRET_KEY, "HS256")
+
+
+def cuenta_actual(
+    cred: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)], s: Sesion
+) -> CuentaCandidato:
+    if cred is None:
+        raise HTTPException(401, "No autenticado")
+    try:
+        datos = jwt.decode(cred.credentials, SECRET_KEY, algorithms=["HS256"])
+        cu = s.get(CuentaCandidato, int(datos["sub"]))
+    except (jwt.PyJWTError, KeyError, ValueError):
+        raise HTTPException(401, "Sesión inválida o caducada") from None
+    if (
+        datos.get("tipo") != "candidato"
+        or cu is None
+        or not cu.activo
+        or cu.version_token != datos.get("tv")
+    ):
+        raise HTTPException(401, "Sesión inválida o caducada")
+    return cu
+
+
+Cuenta = Annotated[CuentaCandidato, Depends(cuenta_actual)]
