@@ -150,7 +150,8 @@ def registro(d: RegistroIn, req: Request, s: Sesion) -> dict[str, Any]:
     s.flush()
     cu = CuentaCandidato(email=d.email, clave_hash=hash_clave(d.clave), candidato_id=c.id or 0)
     s.add(cu)
-    s.add(Bitacora(usuario="portal", accion=f"Registro desde el portal: {c.nombre}", candidato_id=c.id))
+    accion = f"Registro desde el portal: {c.nombre}"
+    s.add(Bitacora(usuario="portal", accion=accion, candidato_id=c.id))
     s.commit()
     s.refresh(cu)
     return {"token": crear_token_candidato(cu), "nombre": c.nombre}
@@ -184,7 +185,8 @@ def editar(d: PerfilEdit, cu: Cuenta, s: Sesion) -> dict[str, Any]:
         if v is not None:
             setattr(c, k, v)
     c.actualizado = ahora()
-    s.add(Bitacora(usuario=f"candidato:{c.id}", accion="Datos actualizados por el candidato", candidato_id=c.id))
+    accion = "Datos actualizados por el candidato"
+    s.add(Bitacora(usuario=f"candidato:{c.id}", accion=accion, candidato_id=c.id))
     s.commit()
     s.refresh(c)
     return _vista(s, c)
@@ -217,6 +219,7 @@ def subir_cv(archivo: UploadFile, cu: Cuenta, s: Sesion) -> dict[str, Any]:
     else:
         cv.nombre, cv.tamano, cv.autor, cv.fecha = nombre, len(datos), "candidato", ahora()
     s.add(cv)
-    s.add(Bitacora(usuario=f"candidato:{c.id}", accion="CV adjuntado por el candidato", candidato_id=c.id))
+    accion = "CV adjuntado por el candidato"
+    s.add(Bitacora(usuario=f"candidato:{c.id}", accion=accion, candidato_id=c.id))
     s.commit()
     return {"nombre": cv.nombre, "tamano": cv.tamano}

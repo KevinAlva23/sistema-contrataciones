@@ -57,7 +57,12 @@ def usuario_actual(
         u = s.get(Usuario, int(datos["sub"]))
     except (jwt.PyJWTError, KeyError, ValueError):
         raise HTTPException(401, "Sesión inválida o caducada") from None
-    if datos.get("tipo") is not None or u is None or not u.activo or u.version_token != datos.get("tv"):
+    if (
+        datos.get("tipo") is not None
+        or u is None
+        or not u.activo
+        or u.version_token != datos.get("tv")
+    ):
         raise HTTPException(401, "Sesión inválida o caducada")
     return u
 

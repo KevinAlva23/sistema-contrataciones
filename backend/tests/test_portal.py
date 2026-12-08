@@ -59,8 +59,13 @@ def test_correo_existente_no_se_vincula(c: TestClient) -> None:
     c.post(
         "/api/candidatos",
         headers=h,
-        json={"nombre": "Ana", "email": "ana@ejemplo.mx", "telefono": "5512345678",
-              "vacante_id": vid, "aviso_privacidad": True},
+        json={
+            "nombre": "Ana",
+            "email": "ana@ejemplo.mx",
+            "telefono": "5512345678",
+            "vacante_id": vid,
+            "aviso_privacidad": True,
+        },
     )
     r = registrar(c, vid, email="ana@ejemplo.mx")
     assert r.status_code == 409 and "token" not in r.text
@@ -107,8 +112,11 @@ def test_cv_del_candidato(c: TestClient) -> None:
 def test_proceso_finalizado_no_se_edita(c: TestClient) -> None:
     h = cab(registrar(c, vacante(c)).json()["token"])
     cid = c.get("/api/candidatos", headers=admin(c)).json()[0]["id"]
-    r = c.post(f"/api/candidatos/{cid}/avanzar", headers=admin(c),
-               json={"estado": "rechazado", "motivo": "Otro"})
+    r = c.post(
+        f"/api/candidatos/{cid}/avanzar",
+        headers=admin(c),
+        json={"estado": "rechazado", "motivo": "Otro"},
+    )
     assert r.status_code == 200, r.text
     assert c.get("/api/portal/yo", headers=h).json()["estado"] == "Finalizada"
     assert c.patch("/api/portal/yo", headers=h, json={"nombre": "Otro"}).status_code == 409
