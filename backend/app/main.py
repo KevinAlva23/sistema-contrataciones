@@ -24,6 +24,7 @@ from .models import (
     CandidatoEdit,
     CandidatoIn,
     ClaveIn,
+    CuentaCandidato,
     Cv,
     LoginIn,
     Nota,
@@ -37,6 +38,7 @@ from .models import (
     VacanteIn,
     ahora,
 )
+from .portal import router as portal_router
 from .security import (
     HASH_FALSO,
     Actual,
@@ -611,6 +613,8 @@ def eliminar_candidato(cid: int, s: Sesion, u: Admin) -> None:
     cv = s.get(Cv, cid)
     if cv:
         s.delete(cv)
+    for cu in s.exec(select(CuentaCandidato).where(col(CuentaCandidato.candidato_id) == cid)).all():
+        s.delete(cu)
     s.delete(c)
     reg(s, u.usuario, f"Candidato eliminado: {c.nombre}")
     s.commit()
@@ -653,3 +657,4 @@ def estadisticas(s: Sesion, _: Audita) -> dict[str, Any]:
 
 
 app.include_router(api)
+app.include_router(portal_router)

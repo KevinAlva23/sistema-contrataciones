@@ -14,12 +14,14 @@ from sqlmodel import SQLModel
 
 from app.db import engine
 from app.main import INTENTOS, app, inicializar
+from app.portal import INTENTOS_PORTAL
 
 
 @pytest.fixture()
 def c() -> TestClient:
     SQLModel.metadata.drop_all(engine)
     INTENTOS.clear()
+    INTENTOS_PORTAL.clear()
     inicializar()
     return TestClient(app)
 
