@@ -242,7 +242,8 @@ def eliminar_cuenta(d: EliminarIn, cu: Cuenta, s: Sesion) -> dict[str, str]:
         raise HTTPException(403, "Contraseña incorrecta")
     if c.estado in ("oferta", "contratado") or c.oferta_solicitada:
         raise HTTPException(
-            409, "Tu proceso tiene una oferta. Para eliminar tus datos comunícate con Recursos Humanos."
+            409,
+            "Tu proceso tiene una oferta. Para eliminar tus datos comunícate con Recursos Humanos.",
         )
     cid, nombre, email = c.id or 0, c.nombre, c.email
     for b in s.exec(select(Bitacora).where(col(Bitacora.candidato_id) == cid)).all():
