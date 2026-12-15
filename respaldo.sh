@@ -28,7 +28,8 @@ case "${1:-crear}" in
     $RT exec "$BE" python -c "$PY"
     $RT exec "$BE" cat /tmp/r.tar.gz > "$A"
     $RT exec "$BE" rm -f /tmp/r.db /tmp/r.tar.gz
-    gzip -t "$A" && tar -tzf "$A" | grep -qx 'contrataciones.db' \
+    LISTA=$(tar -tzf "$A" 2>/dev/null || true)
+    gzip -t "$A" && grep -qx 'contrataciones.db' <<<"$LISTA" \
       || { rm -f "$A"; echo "El respaldo salió dañado y se descartó."; exit 1; }
     ls -1t respaldos/*.tar.gz | tail -n +15 | xargs -r rm --
     echo "Respaldo creado: $A ($(tar -tzf "$A" | grep -c '^cv/.*\.pdf$') CV)"
