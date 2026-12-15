@@ -1,9 +1,9 @@
 <script setup>
 import { onMounted, ref } from "vue";
 
+const emit = defineEmits(["salir"]);
 const CLAVE_TOKEN = "token_portal";
 const token = ref(sessionStorage.getItem(CLAVE_TOKEN) || "");
-const modo = ref("login");
 const vacantes = ref([]);
 const perfil = ref(null);
 const cv = ref(null);
@@ -19,10 +19,11 @@ function guardar(t) {
   else sessionStorage.removeItem(CLAVE_TOKEN);
 }
 
-function salir() {
+function cerrar() {
   guardar("");
   perfil.value = null;
   cv.value = null;
+  emit("salir");
 }
 
 async function llamar(ruta, { metodo = "GET", cuerpo, archivo } = {}) {
@@ -43,7 +44,7 @@ async function llamar(ruta, { metodo = "GET", cuerpo, archivo } = {}) {
     throw new Error("No hay conexión con el servidor");
   }
   if (r.status === 401 && token.value) {
-    salir();
+    cerrar();
     throw new Error("Tu sesión caducó. Inicia sesión de nuevo.");
   }
   const datos = await r.json().catch(() => null);
@@ -72,17 +73,6 @@ async function cargarPerfil() {
   perfil.value = await llamar("/yo");
   cv.value = await llamar("/cv/info");
   edicion.value = { nombre: perfil.value.nombre, telefono: perfil.value.telefono };
-}
-
-function entrar() {
-  return intentar(async () => {
-    const r = await llamar("/login", {
-      metodo: "POST",
-      cuerpo: { email: form.value.email, clave: form.value.clave },
-    });
-    guardar(r.token);
-    await cargarPerfil();
-  });
 }
 
 function registrarse() {
@@ -132,7 +122,7 @@ onMounted(async () => {
   <main class="portal">
     <header class="portal-cab">
       <div class="marca"><span class="punto" /> Talento · Candidatos</div>
-      <button v-if="perfil" class="btn" @click="salir">Salir</button>
+      <button v-if="perfil" class="btn" @click="cerrar">Salir</button>
     </header>
 
     <section v-if="perfil" class="portal-caja">
@@ -162,39 +152,28 @@ onMounted(async () => {
       </label>
     </section>
 
-    <section v-else class="portal-caja">
-      <h1>{{ modo === "login" ? "Entrar a mi cuenta" : "Crear cuenta y postularme" }}</h1>
-      <form class="portal-form" @submit.prevent="modo === 'login' ? entrar() : registrarse()">
-        <template v-if="modo === 'registro'">
-          <label>Nombre completo<input v-model="form.nombre" required maxlength="120" autocomplete="name" /></label>
-          <label>Teléfono (10 dígitos)<input v-model="form.telefono" required pattern="\d{10}" inputmode="numeric" autocomplete="tel" /></label>
-          <label>
-            Vacante
-            <select v-model="form.vacante_id" required>
-              <option value="" disabled>Elige una vacante</option>
-              <option v-for="v in vacantes" :key="v.id" :value="v.id">{{ v.titulo }} ({{ v.area }})</option>
-            </select>
-          </label>
-        </template>
-        <label>Correo<input v-model="form.email" type="email" required autocomplete="email" /></label>
+    <section v-else-if="!token" class="portal-caja">
+      <h1>Crear cuenta y postularme</h1>
+      <form class="portal-form" @submit.prevent="registrarse">
+        <label>Nombre completo<input v-model="form.nombre" required maxlength="120" autocomplete="name" /></label>
+        <label>Teléfono (10 dígitos)<input v-model="form.telefono" required pattern="\d{10}" inputmode="numeric" autocomplete="tel" /></label>
         <label>
-          Contraseña
-          <input v-model="form.clave" type="password" required :autocomplete="modo === 'login' ? 'current-password' : 'new-password'" />
+          Vacante
+          <select v-model="form.vacante_id" required>
+            <option value="" disabled>Elige una vacante</option>
+            <option v-for="v in vacantes" :key="v.id" :value="v.id">{{ v.titulo }} ({{ v.area }})</option>
+          </select>
         </label>
-        <p v-if="modo === 'registro'" class="tenue">Mínimo 10 caracteres, con mayúsculas, minúsculas y números.</p>
-        <label v-if="modo === 'registro'" class="casilla">
+        <label>Correo<input v-model="form.email" type="email" required autocomplete="email" /></label>
+        <label>Contraseña<input v-model="form.clave" type="password" required autocomplete="new-password" /></label>
+        <p class="tenue">Mínimo 10 caracteres, con mayúsculas, minúsculas y números.</p>
+        <label class="casilla">
           <input v-model="form.aviso_privacidad" type="checkbox" required />
           <span>Acepto el aviso de privacidad y el tratamiento de mis datos para este proceso de selección.</span>
         </label>
-        <button class="btn primario" :disabled="ocupado">
-          {{ modo === "login" ? "Entrar" : "Crear cuenta" }}
-        </button>
+        <button class="btn primario" :disabled="ocupado">Crear cuenta</button>
       </form>
-      <p>
-        <button class="btn" type="button" @click="modo = modo === 'login' ? 'registro' : 'login'; error = ''">
-          {{ modo === "login" ? "No tengo cuenta: registrarme" : "Ya tengo cuenta: entrar" }}
-        </button>
-      </p>
+      <p><button class="btn" type="button" @click="cerrar">Ya tengo cuenta: iniciar sesión</button></p>
     </section>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>

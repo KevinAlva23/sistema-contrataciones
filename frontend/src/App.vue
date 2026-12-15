@@ -9,10 +9,13 @@ import Vacantes from "./views/Vacantes.vue";
 import Bitacora from "./views/Bitacora.vue";
 import Reportes from "./views/Reportes.vue";
 import Usuarios from "./views/Usuarios.vue";
+import Portal from "./views/Portal.vue";
 
 const vista = ref("tablero");
 const listo = ref(false);
 const tema = ref(localStorage.getItem("tema") || "auto");
+const modoCandidato = ref(Boolean(sessionStorage.getItem("token_portal")));
+const registrando = ref(false);
 
 const MENU = [
   { id: "tablero", t: "Tablero", i: "tablero", ok: () => true },
@@ -55,7 +58,13 @@ async function entrado() {
 
 <template>
   <div v-if="!listo" class="carga">Cargando…</div>
-  <Login v-else-if="!store.usuario" @entrar="entrado" />
+  <Portal v-else-if="modoCandidato || registrando" @salir="modoCandidato = false; registrando = false" />
+  <Login
+    v-else-if="!store.usuario"
+    @entrar="entrado"
+    @candidato="modoCandidato = true"
+    @registro="registrando = true"
+  />
   <div v-else class="app">
     <aside class="lateral">
       <div class="marca"><span class="punto" /> Talento</div>
