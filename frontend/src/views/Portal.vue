@@ -106,6 +106,20 @@ function subirCv(ev) {
   }, "CV adjuntado");
 }
 
+const borrado = ref({ correo: "", clave: "" });
+
+function eliminarCuenta() {
+  if (borrado.value.correo.trim().toLowerCase() !== perfil.value.email) {
+    error.value = "Escribe tu correo exactamente como aparece arriba para confirmar";
+    return;
+  }
+  if (!confirm("Esto elimina tu cuenta y todos tus datos. No se puede deshacer. ¿Continuar?")) return;
+  return intentar(async () => {
+    await llamar("/eliminar-cuenta", { metodo: "POST", cuerpo: { clave: borrado.value.clave } });
+    cerrar();
+  });
+}
+
 const fecha = (s) => new Date(s + "Z").toLocaleDateString("es-MX", { dateStyle: "long" });
 
 onMounted(async () => {
@@ -150,6 +164,14 @@ onMounted(async () => {
         {{ cv ? "Reemplazar PDF" : "Adjuntar PDF" }}
         <input type="file" accept="application/pdf,.pdf" hidden @change="subirCv" />
       </label>
+
+      <h2>Eliminar mi cuenta y mis datos</h2>
+      <form class="portal-form" @submit.prevent="eliminarCuenta">
+        <p class="tenue">Se borran tu cuenta, tus datos y tu CV. Si ya tienes una oferta, contacta a Recursos Humanos.</p>
+        <label>Escribe tu correo para confirmar<input v-model="borrado.correo" type="email" required /></label>
+        <label>Contraseña<input v-model="borrado.clave" type="password" required autocomplete="current-password" /></label>
+        <button class="btn peligro" :disabled="ocupado">Eliminar definitivamente</button>
+      </form>
     </section>
 
     <section v-else-if="!token" class="portal-caja">
