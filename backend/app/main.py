@@ -608,6 +608,14 @@ def quitar_cv(cid: int, s: Sesion, u: Edita) -> None:
 @api.delete("/candidatos/{cid}", status_code=204)
 def eliminar_candidato(cid: int, s: Sesion, u: Admin) -> None:
     c = _cand(s, cid)
+    nombre, email = c.nombre, c.email
+    # Derecho de cancelación: la bitácora conserva qué pasó, pero sin datos personales.
+    for b in s.exec(select(Bitacora).where(col(Bitacora.candidato_id) == cid)).all():
+        b.accion = b.accion.replace(nombre, "[eliminado]").replace(email, "[eliminado]")
+        if b.usuario.startswith("candidato:"):
+            b.usuario = "candidato:eliminado"
+        b.candidato_id = None
+        s.add(b)
     for n in s.exec(select(Nota).where(col(Nota.candidato_id) == cid)).all():
         s.delete(n)
     cv = s.get(Cv, cid)
@@ -616,7 +624,7 @@ def eliminar_candidato(cid: int, s: Sesion, u: Admin) -> None:
     for cu in s.exec(select(CuentaCandidato).where(col(CuentaCandidato.candidato_id) == cid)).all():
         s.delete(cu)
     s.delete(c)
-    reg(s, u.usuario, f"Candidato eliminado: {c.nombre}")
+    reg(s, u.usuario, "Candidato eliminado a solicitud del administrador")
     s.commit()
     _borrar_archivo_cv(cid)
 
