@@ -127,3 +127,40 @@ def test_borrar_candidato_borra_su_cuenta(c: TestClient) -> None:
     cid = c.get("/api/candidatos", headers=admin(c)).json()[0]["id"]
     assert c.delete(f"/api/candidatos/{cid}", headers=admin(c)).status_code == 204
     assert c.get("/api/portal/yo", headers=h).status_code == 401
+
+
+def test_eliminar_cuenta_borra_todo(c: TestClient) -> None:
+    from app.portal import _ruta_cv
+
+    h = cab(registrar(c, vacante(c)).json()["token"])
+    c.post("/api/portal/cv", headers=h, files={"archivo": ("cv.pdf", PDF)})
+    cid = c.get("/api/candidatos", headers=admin(c)).json()[0]["id"]
+    assert _ruta_cv(cid).exists()
+    r = c.post("/api/portal/eliminar-cuenta", headers=h, json={"clave": "ClaveLuis123"})
+    assert r.status_code == 200, r.text
+    assert not _ruta_cv(cid).exists()
+    assert c.get("/api/candidatos", headers=admin(c)).json() == []
+    assert c.get("/api/portal/yo", headers=h).status_code == 401
+    login = {"email": "luis@ejemplo.mx", "clave": "ClaveLuis123"}
+    assert c.post("/api/portal/login", json=login).status_code == 401
+    bit = c.get("/api/bitacora", headers=admin(c)).json()
+    assert not any("Luis" in b["accion"] or "luis@" in b["accion"] for b in bit)
+    assert any("eliminado a solicitud propia" in b["accion"] for b in bit)
+
+
+def test_eliminar_cuenta_exige_contrasena(c: TestClient) -> None:
+    h = cab(registrar(c, vacante(c)).json()["token"])
+    r = c.post("/api/portal/eliminar-cuenta", headers=h, json={"clave": "Mala12345x"})
+    assert r.status_code == 403
+    assert c.get("/api/portal/yo", headers=h).status_code == 200
+
+
+def test_eliminar_cuenta_bloqueada_con_oferta(c: TestClient) -> None:
+    h = cab(registrar(c, vacante(c)).json()["token"])
+    cid = c.get("/api/candidatos", headers=admin(c)).json()[0]["id"]
+    for estado in ("revision", "entrevista", "tecnica", "oferta"):
+        r = c.post(f"/api/candidatos/{cid}/avanzar", headers=admin(c), json={"estado": estado})
+        assert r.status_code == 200, r.text
+    r = c.post("/api/portal/eliminar-cuenta", headers=h, json={"clave": "ClaveLuis123"})
+    assert r.status_code == 409
+    assert c.get("/api/portal/yo", headers=h).status_code == 200
