@@ -16,6 +16,7 @@ from .models import (
     CuentaCandidato,
     Cv,
     Entrada,
+    Nota,
     Telefono,
     Texto,
     Vacante,
@@ -223,3 +224,42 @@ def subir_cv(archivo: UploadFile, cu: Cuenta, s: Sesion) -> dict[str, Any]:
     s.add(Bitacora(usuario=f"candidato:{c.id}", accion=accion, candidato_id=c.id))
     s.commit()
     return {"nombre": cv.nombre, "tamano": cv.tamano}
+
+
+class EliminarIn(Entrada):
+    clave: Clave
+
+
+@router.post("/eliminar-cuenta")
+def eliminar_cuenta(d: EliminarIn, cu: Cuenta, s: Sesion) -> dict[str, str]:
+    """Derecho de cancelación: borra cuenta, candidato, notas, CV y su nombre en la bitácora."""
+    c = _candidato(s, cu)
+    k = f"del|{cu.id}"
+    if _limitado(k, cfg.MAX_INTENTOS):
+        raise HTTPException(429, f"Demasiados intentos. Espera {cfg.BLOQUEO_MIN} minutos.")
+    if not verificar(d.clave, cu.clave_hash):
+        _anotar(k)
+        raise HTTPException(403, "Contraseña incorrecta")
+    if c.estado in ("oferta", "contratado") or c.oferta_solicitada:
+        raise HTTPException(
+            409, "Tu proceso tiene una oferta. Para eliminar tus datos comunícate con Recursos Humanos."
+        )
+    cid, nombre, email = c.id or 0, c.nombre, c.email
+    for b in s.exec(select(Bitacora).where(col(Bitacora.candidato_id) == cid)).all():
+        b.accion = b.accion.replace(nombre, "[eliminado]").replace(email, "[eliminado]")
+        if b.usuario.startswith("candidato:"):
+            b.usuario = "candidato:eliminado"
+        b.candidato_id = None
+        s.add(b)
+    cv = s.get(Cv, cid)
+    if cv:
+        s.delete(cv)
+    for n in s.exec(select(Nota).where(col(Nota.candidato_id) == cid)).all():
+        s.delete(n)
+    s.delete(cu)
+    s.flush()
+    s.delete(c)
+    s.add(Bitacora(usuario="portal", accion="Candidato eliminado a solicitud propia"))
+    s.commit()
+    _ruta_cv(cid).unlink(missing_ok=True)
+    return {"estado": "eliminado"}
