@@ -23,7 +23,13 @@ async function cargar() {
     aviso(e.message);
   }
 }
-onMounted(cargar);
+onMounted(async () => {
+  await cargar();
+  if (store.altaPendiente) {
+    store.altaPendiente = false;
+    abrirNuevo();
+  }
+});
 
 const vac = (id) => vacantes.value.find((v) => v.id === id)?.titulo ?? "—";
 const ORDENES = {
