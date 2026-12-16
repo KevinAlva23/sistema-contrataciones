@@ -150,3 +150,59 @@ input, select, textarea { border-color: var(--ln-in); }
 .chip.ok, .ok { color: var(--ac-txt); }
 .estrellas { color: var(--estrella); }
 .marca img { height: 28px; width: auto; display: block; }
+
+/* ===== Tema verde y gris (provisional) ===== */
+:root {
+  --bg: #edecec; --sf: #ffffff; --sf2: #f6f6f5; --tx: #26302a; --mu: #5e5e5e; --ln: #dcdedb;
+  --ac: #2e9e5b; --ac2: #17673a; --acs: #dcefe3; --ac-txt: #17673a;
+  --btn: #17673a; --on-btn: #ffffff; --ln-in: #7d857f; --titulo: #000000;
+  --lat: #12261c; --lat-tx: #d3dfd8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --bg: #0e1612; --sf: #15201a; --sf2: #1a2720; --tx: #e8efe9; --mu: #9fb0a5; --ln: #2a3a31;
+    --ac: #4ade80; --ac2: #6ee7a0; --acs: #1d3a2a; --ac-txt: #6ee7a0;
+    --btn: #4ade80; --on-btn: #06210f; --ln-in: #5f7a6a; --titulo: #e8efe9; --lat: #0a120e;
+  }
+}
+:root[data-tema="oscuro"] {
+  --bg: #0e1612; --sf: #15201a; --sf2: #1a2720; --tx: #e8efe9; --mu: #9fb0a5; --ln: #2a3a31;
+  --ac: #4ade80; --ac2: #6ee7a0; --acs: #1d3a2a; --ac-txt: #6ee7a0;
+  --btn: #4ade80; --on-btn: #06210f; --ln-in: #5f7a6a; --titulo: #e8efe9; --lat: #0a120e;
+}
+body { font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2, h3, .titulo, .kpi b { color: var(--titulo); }
+.punto { background: linear-gradient(135deg, #4ade80, #17673a); box-shadow: 0 0 18px #4ade8088; }
+.nav[aria-current="true"] { background: rgb(74 222 128 / .16); color: #8fe0b0; }
+.login-arte { background: radial-gradient(circle at 20% 20%, #2e9e5b55, transparent 45%), radial-gradient(circle at 80% 80%, #6b726d44, transparent 45%), #12261c; }
+.lateral .marca img, .login-arte .marca img { background: #fff; padding: 4px 8px; border-radius: 8px; }
+
+/* Buscadores y filtros: vidrio translúcido con animación */
+.barra { position: sticky; top: 0; z-index: 4; padding: 10px; border-radius: 14px; background: linear-gradient(135deg, rgb(46 158 91 / .16), rgb(46 158 91 / .04)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.barra input, .barra select {
+  background-color: rgb(255 255 255 / .6); border: 1px solid var(--ln-in); border-radius: 12px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: flex-grow .35s ease, box-shadow .25s ease, background-color .25s ease, border-color .25s ease;
+}
+.barra input {
+  padding-left: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235e5e5e' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 12px center;
+}
+.barra input::placeholder { color: #5e5e5e; opacity: 1; }
+.barra input:focus { flex-grow: 4; background-color: rgb(255 255 255 / .9); border-color: var(--ac2); box-shadow: 0 0 0 4px rgb(46 158 91 / .25), 0 8px 24px rgb(23 103 58 / .18); }
+.barra select:hover { background-color: rgb(255 255 255 / .85); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .barra input, :root:not([data-tema="claro"]) .barra select { background-color: rgb(21 32 26 / .6); }
+  :root:not([data-tema="claro"]) .barra input:focus { background-color: rgb(21 32 26 / .92); }
+  :root:not([data-tema="claro"]) .barra input::placeholder { color: #9fb0a5; }
+  :root:not([data-tema="claro"]) .barra input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239fb0a5' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); }
+}
+:root[data-tema="oscuro"] .barra input, :root[data-tema="oscuro"] .barra select { background-color: rgb(21 32 26 / .6); }
+:root[data-tema="oscuro"] .barra input:focus { background-color: rgb(21 32 26 / .92); }
+:root[data-tema="oscuro"] .barra input::placeholder { color: #9fb0a5; }
+:root[data-tema="oscuro"] .barra input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239fb0a5' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .barra input, .barra select { background-color: var(--sf2); }
+}
+.barra select { min-width: 210px; }
