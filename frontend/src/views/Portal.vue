@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
+import { marca } from "../marca";
 
 const emit = defineEmits(["salir"]);
 const CLAVE_TOKEN = "token_portal";
@@ -135,7 +136,7 @@ onMounted(async () => {
 <template>
   <main class="portal">
     <header class="portal-cab">
-      <div class="marca"><span class="punto" /> Talento · Candidatos</div>
+      <div class="marca"><img v-if="marca.logo" :src="marca.logo" :alt="marca.nombre" /><template v-else><span class="punto" /> {{ marca.nombre }} · Candidatos</template></div>
       <button v-if="perfil" class="btn" @click="cerrar">Salir</button>
     </header>
 

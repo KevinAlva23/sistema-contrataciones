@@ -10,6 +10,7 @@ import Bitacora from "./views/Bitacora.vue";
 import Reportes from "./views/Reportes.vue";
 import Usuarios from "./views/Usuarios.vue";
 import Portal from "./views/Portal.vue";
+import { marca } from "./marca";
 
 const vista = ref("tablero");
 const listo = ref(false);
@@ -67,7 +68,7 @@ async function entrado() {
   />
   <div v-else class="app">
     <aside class="lateral">
-      <div class="marca"><span class="punto" /> Talento</div>
+      <div class="marca"><img v-if="marca.logo" :src="marca.logo" :alt="marca.nombre" /><template v-else><span class="punto" /> {{ marca.nombre }}</template></div>
       <nav aria-label="Secciones">
         <button
           v-for="m in menu"
