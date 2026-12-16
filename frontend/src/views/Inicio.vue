@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { api, aviso, fecha, NOMBRES, puede, store } from "../store";
+import { api, aviso, dias, fecha, NOMBRES, puede, store } from "../store";
 
 const emit = defineEmits(["ir"]);
 const DIAS_SIN_AVANCE = 7;
@@ -12,7 +12,6 @@ const movimientos = ref([]);
 const cargando = ref(true);
 
 const hoy = new Date().toLocaleDateString("es-MX", { dateStyle: "full" });
-const hace = (s) => Math.floor((Date.now() - new Date(s + "Z").getTime()) / 86400000);
 
 onMounted(async () => {
   try {
@@ -35,8 +34,8 @@ const conversion = computed(() =>
 const abiertas = computed(() => vacantes.value.filter((v) => v.abierta).length);
 const estancados = computed(() =>
   activos.value
-    .map((c) => ({ ...c, dias: hace(c.actualizado) }))
-    .filter((c) => c.dias >= DIAS_SIN_AVANCE)
+    .map((c) => ({ ...c, dias: dias(c.actualizado) }))
+    .filter((c) => c.dias > DIAS_SIN_AVANCE)
     .sort((a, b) => b.dias - a.dias),
 );
 const embudo = computed(() =>
@@ -60,7 +59,7 @@ async function exportar() {
 
 const atajos = computed(() =>
   [
-    puede("edit") && { t: "Registrar candidato", d: "Ve al tablero y usa el botón + Candidato", ir: "tablero" },
+    puede("edit") && { t: "Registrar candidato", d: "Abre el formulario de alta", accion: nuevoCandidato },
     puede("edit") && { t: "Nueva vacante", d: "Define el puesto y su área", ir: "vacantes" },
     puede("aud") && { t: "Exportar CSV", d: "Descarga todos los candidatos", accion: exportar },
     puede("aud") && { t: "Reportes", d: "Embudo, vacantes y registros por mes", ir: "reportes" },
@@ -68,6 +67,10 @@ const atajos = computed(() =>
     puede("usuarios") && { t: "Usuarios", d: "Cuentas y permisos", ir: "usuarios" },
   ].filter(Boolean),
 );
+function nuevoCandidato() {
+  store.altaPendiente = true;
+  emit("ir", "tablero");
+}
 function usar(a) {
   if (a.ir) emit("ir", a.ir);
   else a.accion();
