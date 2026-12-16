@@ -125,3 +125,28 @@ label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(-
 .portal-caja { background: var(--sf); border: 1px solid var(--ln); border-radius: 14px; padding: 24px; display: grid; gap: 12px; }
 .portal-form { display: grid; gap: 12px; }
 .ok { color: var(--ac); margin: 0; font-size: 14px; }
+
+/* ===== Tema (identidad y contraste WCAG AA) =====
+   Para cambiar de identidad, ajusta estas variables y src/marca.js. */
+:root {
+  --btn: #0f766e; --on-btn: #ffffff;       /* botón primario */
+  --ac-txt: #0f766e;                       /* acento usado como texto */
+  --ln-in: #858077;                        /* borde de campos (3:1) */
+  --e-revision: #0369a1; --e-tecnica: #b45309; --e-contratado: #15803d;
+  --estrella: #d97706;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --btn: #2dd4bf; --on-btn: #062a28; --ac-txt: #2dd4bf; --ln-in: #667899;
+    --er: #ff8a84; --wa: #e6b04d; --ok: #6fd09a;
+  }
+}
+:root[data-tema="oscuro"] {
+  --btn: #2dd4bf; --on-btn: #062a28; --ac-txt: #2dd4bf; --ln-in: #667899;
+  --er: #ff8a84; --wa: #e6b04d; --ok: #6fd09a;
+}
+.btn.primario { background: var(--btn); color: var(--on-btn); }
+input, select, textarea { border-color: var(--ln-in); }
+.chip.ok, .ok { color: var(--ac-txt); }
+.estrellas { color: var(--estrella); }
+.marca img { height: 28px; width: auto; display: block; }

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { api, guardarToken, store } from "../store";
+import { marca } from "../marca";
 
 const emit = defineEmits(["entrar", "candidato", "registro"]);
 const usuario = ref("");
@@ -40,9 +41,9 @@ async function enviar() {
 <template>
   <div class="login">
     <section class="login-arte">
-      <div class="marca"><span class="punto" /> Talento</div>
-      <h1>Contrata con claridad, de la primera entrevista a la oferta.</h1>
-      <p>Seguimiento por etapas, aprobaciones y bitácora de auditoría en un solo lugar.</p>
+      <div class="marca"><img v-if="marca.logo" :src="marca.logo" :alt="marca.nombre" /><template v-else><span class="punto" /> {{ marca.nombre }}</template></div>
+      <h1>{{ marca.lema }}</h1>
+      <p>{{ marca.descripcion }}</p>
     </section>
     <section class="login-form">
       <form @submit.prevent="enviar">
