@@ -15,7 +15,7 @@ import { marca } from "./marca";
 
 const vista = ref("inicio");
 const listo = ref(false);
-const tema = ref(localStorage.getItem("tema") || "auto");
+const tema = ref(localStorage.getItem("tema") || "claro");
 const modoCandidato = ref(Boolean(sessionStorage.getItem("token_portal")));
 const registrando = ref(false);
 
