@@ -10,15 +10,17 @@ import Bitacora from "./views/Bitacora.vue";
 import Reportes from "./views/Reportes.vue";
 import Usuarios from "./views/Usuarios.vue";
 import Portal from "./views/Portal.vue";
+import Inicio from "./views/Inicio.vue";
 import { marca } from "./marca";
 
-const vista = ref("tablero");
+const vista = ref("inicio");
 const listo = ref(false);
 const tema = ref(localStorage.getItem("tema") || "auto");
 const modoCandidato = ref(Boolean(sessionStorage.getItem("token_portal")));
 const registrando = ref(false);
 
 const MENU = [
+  { id: "inicio", t: "Inicio", i: "tablero", ok: () => true },
   { id: "tablero", t: "Tablero", i: "tablero", ok: () => true },
   { id: "vacantes", t: "Vacantes", i: "vacantes", ok: () => true },
   { id: "reportes", t: "Reportes", i: "reportes", ok: () => puede("aud") },
@@ -53,7 +55,7 @@ onMounted(() => {
   arrancar();
 });
 async function entrado() {
-  vista.value = "tablero";
+  vista.value = "inicio";
 }
 </script>
 
@@ -93,7 +95,8 @@ async function entrado() {
       </div>
     </aside>
     <main id="contenido" class="contenido">
-      <component :is="COMP[vista]" />
+      <Inicio v-if="vista === 'inicio'" @ir="vista = $event" />
+      <component :is="COMP[vista]" v-else />
     </main>
   </div>
   <div v-if="store.toast" class="toast" role="status">{{ store.toast }}</div>

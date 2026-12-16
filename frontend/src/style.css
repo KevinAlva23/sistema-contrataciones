@@ -206,3 +206,10 @@ h1, h2, h3, .titulo, .kpi b { color: var(--titulo); }
   .barra input, .barra select { background-color: var(--sf2); }
 }
 .barra select { min-width: 210px; }
+
+/* Pantalla de inicio */
+.subtitulo { margin: 4px 0 12px; font-size: 16px; color: var(--titulo); }
+.atajos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.atajo { display: grid; gap: 4px; text-align: left; background: var(--sf); border: 1px solid var(--ln); border-radius: var(--r); padding: 14px 16px; cursor: pointer; box-shadow: var(--sombra); transition: transform .15s, border-color .15s; }
+.atajo:hover { transform: translateY(-2px); border-color: var(--ac2); }
+.atajo b { color: var(--ac-txt); } .atajo small { color: var(--mu); }
