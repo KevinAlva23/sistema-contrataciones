@@ -227,3 +227,5 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: 4px; backg
 :root[data-tema="claro"] .yo { border-top-color: var(--ln); }
 :root[data-tema="claro"] .login-form { background: #fff; }
 :root[data-tema="claro"] .kpi { border-top: 3px solid #2e9e5b; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); }
+.barra input { min-width: 260px; }
