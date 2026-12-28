@@ -70,7 +70,7 @@ async function entrado() {
   />
   <div v-else class="app">
     <aside class="lateral">
-      <div class="marca"><img v-if="marca.logo" :src="marca.logo" :alt="marca.nombre" /><template v-else><span class="punto" /> {{ marca.nombre }}</template></div>
+      <button type="button" class="marca marca-boton" title="Ir al inicio" aria-label="Ir al inicio" @click="vista = 'inicio'"><img v-if="marca.logo" :src="marca.logo" :alt="marca.nombre" /><template v-else><span class="punto" /> {{ marca.nombre }}</template></button>
       <nav aria-label="Secciones">
         <button
           v-for="m in menu"
@@ -101,3 +101,8 @@ async function entrado() {
   </div>
   <div v-if="store.toast" class="toast" role="status">{{ store.toast }}</div>
 </template>
+
+<style scoped>
+.marca-boton { background: none; border: 0; width: 100%; font-family: inherit; cursor: pointer; border-radius: 10px; }
+.marca-boton:hover { opacity: .8; }
+</style>
